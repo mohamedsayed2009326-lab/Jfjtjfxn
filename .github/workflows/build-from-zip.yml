@@ -4,7 +4,7 @@ name: Build APK from project.zip
 on:
   push:
     paths:
-      - 'project.zip'
+      - '**.zip'
   workflow_dispatch:
 
 permissions:
@@ -27,8 +27,14 @@ jobs:
 
       - name: Unzip project
         run: |
+          ZIP=$(find . -maxdepth 2 -name '*.zip' -not -path './work/*' | head -1)
+          if [ -z "$ZIP" ]; then
+            echo "::error::مفيش ملف ZIP في الريبو. ارفع ملف المشروع (ZIP) من Add file > Upload files"
+            exit 1
+          fi
+          echo "Using zip: $ZIP"
           rm -rf work && mkdir work
-          unzip -q project.zip -d work
+          unzip -q "$ZIP" -d work
           PROJ=$(dirname "$(find work -name settings.gradle.kts | head -1)")
           echo "PROJ=$PROJ" >> "$GITHUB_ENV"
           echo "Project dir: $PROJ"
